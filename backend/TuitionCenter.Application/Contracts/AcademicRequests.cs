@@ -1,0 +1,21 @@
+namespace TuitionManagement.API.Contracts;
+
+public record ClassRequest(string Name,string Section,string AcademicYear,int Capacity,int? ClassTeacherId);
+public record SubjectRequest(string Name);
+public record LinkSubjectRequest(int SubjectId,int? TeacherUserId);
+public record TeacherAssignmentRequest(int TeacherUserId,int ClassRoomId,int? SubjectId);
+public record TeacherRequest(string FirstName,string LastName,string Email,string Password,string? Phone,string? Gender,DateOnly? DateOfBirth,string? Address,string? Qualification,string? Specialization,DateOnly? JoiningDate);
+public record TeacherUpdateRequest(string FirstName,string LastName,string Email,string? Phone,string? Gender,DateOnly? DateOfBirth,string? Address,string? Qualification,string? Specialization,DateOnly? JoiningDate);
+public record UpdateStudentRequest(string FirstName,string LastName,string Email,int ClassRoomId,string? ParentName,string? ParentPhone,string? ParentEmail,string? Phone,string? Address,DateOnly? DateOfBirth,string? Gender);
+public record FeeStructureRequest(int ClassRoomId,string Name,decimal Amount,string Frequency,DateOnly? DueDate);
+public record ExamRequest(int ClassRoomId,string Name,DateOnly ExamDate);
+public record ExamSubjectRequest(int SubjectId,decimal MaximumMarks);
+public record MarkRequest(int ExamId,int StudentId,int SubjectId,decimal Marks,string? Remarks);
+public record HomeworkRequest(int ClassRoomId,int SubjectId,string Title,string Description,DateOnly DueDate,string? AttachmentUrl);
+public record HomeworkSubmissionRequest(string? AttachmentUrl,string? Remarks);
+public record HomeworkEvaluationRequest(decimal Marks,string? Feedback);
+public record TimetableRequest(int ClassRoomId,int SubjectId,int TeacherUserId,int DayOfWeek,TimeOnly StartTime,TimeOnly EndTime,string? Room,int PeriodNumber);
+public record ChangePasswordRequest(string CurrentPassword,string NewPassword);
+public record EnquiryRequest(string ParentName,string Phone,string? Email,int? ClassRoomId,string? Message);
+public record StudyMaterialRequest(int ClassRoomId,int SubjectId,string Title,string? Description,string ResourceType,string ResourceUrl);
+public record ApproveAdmissionRequest(string StudentFirstName,string StudentLastName,string StudentEmail,int ClassRoomId,DateOnly? DateOfBirth,string? Gender,string? Address);

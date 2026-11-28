@@ -1,0 +1,14 @@
+node_modules/
+frontend/dist/
+frontend/.angular/
+backend/**/bin/
+backend/**/obj/
+backend/**/artifacts/
+backend/**/App_Data/uploads/
+.vs/
+*.user
+.env
+.tools/
+.config/
+.edge-debug/
+

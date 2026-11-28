@@ -1,0 +1,12 @@
+namespace TuitionManagement.API.Contracts;
+public record LoginRequest(string Email, string Password);
+public record RefreshTokenRequest(string RefreshToken);
+public record LogoutRequest(string RefreshToken);
+public record ForgotPasswordRequest(string Email);
+public record ResetPasswordRequest(string Token, string NewPassword);
+public record CreateStudentRequest(string FirstName,string LastName,string Email,string Password,int ClassRoomId,string? ParentName,string? ParentPhone,string? ParentEmail = null,string? Phone = null,string? Address = null,string? Gender = null,DateOnly? DateOfBirth = null);
+public record StudentProfileUpdateRequest(string? Phone,string? Address,string? Gender,DateOnly? DateOfBirth,string? ParentName,string? ParentPhone,string? ParentEmail);
+public record AttendanceInput(int StudentId,DateOnly Date,string Status);
+public record PaymentInput(int StudentId,decimal Amount,string Month,string Method,int? StudentFeeId = null);
+public record InvoiceGenerationRequest(int FeeStructureId,string BillingPeriod,DateOnly? DueDate);
+public record AnnouncementInput(string Title,string Message,int? ClassRoomId,DateTime? ExpiryDate);
