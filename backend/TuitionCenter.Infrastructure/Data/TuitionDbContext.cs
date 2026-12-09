@@ -28,6 +28,9 @@ public sealed class TuitionDbContext(DbContextOptions<TuitionDbContext> options)
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<StudyMaterial> StudyMaterials => Set<StudyMaterial>();
     public DbSet<Admission> Admissions => Set<Admission>();
+    public DbSet<OnlineClass> OnlineClasses => Set<OnlineClass>();
+    public DbSet<TeacherAttendance> TeacherAttendance => Set<TeacherAttendance>();
+    public DbSet<OnlineClassAttendance> OnlineClassAttendance => Set<OnlineClassAttendance>();
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<AppUser>().ToTable("tuition_users");
@@ -113,6 +116,32 @@ public sealed class TuitionDbContext(DbContextOptions<TuitionDbContext> options)
         b.Entity<StudyMaterial>().HasOne<ClassRoom>().WithMany().HasForeignKey(x => x.ClassRoomId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<StudyMaterial>().HasOne<Subject>().WithMany().HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<StudyMaterial>().HasOne<AppUser>().WithMany().HasForeignKey(x => x.UploadedByUserId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<OnlineClass>().ToTable("tuition_online_classes");
+        b.Entity<OnlineClass>().Property(x => x.Title).HasMaxLength(160).IsRequired();
+        b.Entity<OnlineClass>().Property(x => x.Description).HasMaxLength(2000);
+        b.Entity<OnlineClass>().Property(x => x.Platform).HasMaxLength(40).IsRequired();
+        b.Entity<OnlineClass>().Property(x => x.MeetingUrl).HasMaxLength(1000).IsRequired();
+        b.Entity<OnlineClass>().Property(x => x.MeetingId).HasMaxLength(100);
+        b.Entity<OnlineClass>().Property(x => x.Passcode).HasMaxLength(100);
+        b.Entity<OnlineClass>().Property(x => x.Status).HasMaxLength(20).IsRequired();
+        b.Entity<OnlineClass>().Property(x => x.RecordingUrl).HasMaxLength(1000);
+        b.Entity<OnlineClass>().HasIndex(x => new { x.ClassRoomId, x.StartsAtUtc });
+        b.Entity<OnlineClass>().HasIndex(x => new { x.TeacherUserId, x.StartsAtUtc });
+        b.Entity<OnlineClass>().HasOne<ClassRoom>().WithMany().HasForeignKey(x => x.ClassRoomId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<OnlineClass>().HasOne<Subject>().WithMany().HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<OnlineClass>().HasOne<AppUser>().WithMany().HasForeignKey(x => x.TeacherUserId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<OnlineClass>().HasOne<AppUser>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<OnlineClassAttendance>().ToTable("tuition_online_class_attendance");
+        b.Entity<OnlineClassAttendance>().HasIndex(x => new { x.OnlineClassId, x.StudentId }).IsUnique();
+        b.Entity<OnlineClassAttendance>().HasOne<OnlineClass>().WithMany().HasForeignKey(x => x.OnlineClassId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<OnlineClassAttendance>().HasOne<Student>().WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<TeacherAttendance>().ToTable("tuition_teacher_attendance");
+        b.Entity<TeacherAttendance>().Property(x => x.Status).HasMaxLength(20).IsRequired();
+        b.Entity<TeacherAttendance>().Property(x => x.Remarks).HasMaxLength(300);
+        b.Entity<TeacherAttendance>().HasIndex(x => new { x.TeacherUserId, x.Date }).IsUnique();
+        b.Entity<TeacherAttendance>().HasIndex(x => x.Date);
+        b.Entity<TeacherAttendance>().HasOne<AppUser>().WithMany().HasForeignKey(x => x.TeacherUserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<TeacherAttendance>().HasOne<AppUser>().WithMany().HasForeignKey(x => x.MarkedByUserId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<FeeStructure>().Property(x => x.Amount).HasPrecision(10, 2);
         b.Entity<ExamSubject>().Property(x => x.MaximumMarks).HasPrecision(8, 2);
         b.Entity<StudentMark>().Property(x => x.Marks).HasPrecision(8, 2);

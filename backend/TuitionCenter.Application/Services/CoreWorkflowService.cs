@@ -64,20 +64,31 @@ public sealed class CoreWorkflowService(
         return ApiReply.Create(200, "Assigned students loaded", new { items = rows, total, page = currentPage, pageSize = size });
     }
 
-    public async Task<ServiceResult> AttendanceForStudent(int userId, CancellationToken ct)
+    public async Task<ServiceResult> AttendanceForStudent(int userId, string? month, CancellationToken ct)
     {
         var student = await students.Query.AsNoTracking().SingleOrDefaultAsync(s => s.UserId == userId, ct);
         if (student is null) return ApiReply.Create(404, "Student record not found", success: false);
-        var rows = await attendance.Query.AsNoTracking().Where(a => a.StudentId == student.Id).OrderByDescending(a => a.Date).Take(120).Select(a => new { a.Date, a.Status }).ToListAsync(ct);
+        var query = attendance.Query.AsNoTracking().Where(a => a.StudentId == student.Id);
+        if (!string.IsNullOrWhiteSpace(month))
+        {
+            if (!CentreClock.TryParseMonth(month, out var first)) return ApiReply.Create(400, "Use a month in the form yyyy-MM", success: false);
+            var last = first.AddMonths(1).AddDays(-1);
+            query = query.Where(a => a.Date >= first && a.Date <= last);
+        }
+        var rows = await query.OrderByDescending(a => a.Date).Take(120).Select(a => new { a.Date, a.Status }).ToListAsync(ct);
         var present = rows.Count(a => a.Status is "Present" or "Late");
-        return ApiReply.Create(200, "Attendance loaded", new { records = rows, total = rows.Count, present, absent = rows.Count(a => a.Status == "Absent"), leave = rows.Count(a => a.Status == "Leave"), percentage = rows.Count == 0 ? 0 : Math.Round(100d * present / rows.Count, 1) });
+        var percentage = rows.Count == 0 ? 0 : Math.Round(100d * present / rows.Count, 1);
+        return ApiReply.Create(200, "Attendance loaded", new { records = rows, total = rows.Count, present, late = rows.Count(a => a.Status == "Late"), absent = rows.Count(a => a.Status == "Absent"), leave = rows.Count(a => a.Status == "Leave"), percentage, low = rows.Count > 0 && percentage < CentreClock.LowAttendancePercent, lowThreshold = CentreClock.LowAttendancePercent, month });
     }
 
     public async Task<ServiceResult> MarkAttendance(int userId, string role, AttendanceInput request, CancellationToken ct)
     {
-        if (request.Date > DateOnly.FromDateTime(DateTime.UtcNow) || request.Status is not ("Present" or "Absent" or "Late" or "Leave")) return ApiReply.Create(400, "Invalid attendance date or status", success: false);
+        if (!AttendanceService.Statuses.Contains(request.Status)) return ApiReply.Create(400, "Use Present, Late, Absent or Leave", success: false);
+        var dateRule = AttendanceService.DateRule(role, request.Date);
+        if (dateRule is not null) return ApiReply.Create(400, dateRule, success: false);
         var student = await students.Query.SingleOrDefaultAsync(s => s.Id == request.StudentId && s.Status == "Active", ct);
         if (student is null) return ApiReply.Create(404, "Active student not found", success: false);
+        if (request.Date < student.AdmissionDate) return ApiReply.Create(400, "Attendance cannot be recorded before the student's admission date", success: false);
         if (role == "Teacher" && !await assignments.Query.AnyAsync(a => a.TeacherUserId == userId && a.ClassRoomId == student.ClassRoomId, ct)) return ApiReply.Create(403, "You are not assigned to this student's class", success: false);
         var record = await attendance.Query.SingleOrDefaultAsync(a => a.StudentId == request.StudentId && a.Date == request.Date, ct);
         var priorStatus = record?.Status;

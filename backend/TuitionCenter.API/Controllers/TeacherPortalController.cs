@@ -23,7 +23,7 @@ public sealed class TeacherPortalController(TeacherPortalService portal, CoreWor
     public async Task<IActionResult> Students(int classId, CancellationToken ct) => Respond(await portal.Students(UserId, classId, ct));
 
     [HttpGet("attendance")]
-    public async Task<IActionResult> AttendanceRoster([FromQuery] int classId, [FromQuery] DateOnly? date, CancellationToken ct) => Respond(await portal.AttendanceRoster(UserId, classId, date ?? DateOnly.FromDateTime(DateTime.UtcNow), ct));
+    public async Task<IActionResult> AttendanceRoster([FromQuery] int classId, [FromQuery] DateOnly? date, CancellationToken ct) => Respond(await portal.AttendanceRoster(UserId, classId, date ?? CentreClock.Today, ct));
 
     [HttpGet("timetable")]
     public async Task<IActionResult> Timetable(CancellationToken ct) => Respond(await portal.Timetable(UserId, ct));

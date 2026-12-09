@@ -18,4 +18,8 @@ public record TimetableRequest(int ClassRoomId,int SubjectId,int TeacherUserId,i
 public record ChangePasswordRequest(string CurrentPassword,string NewPassword);
 public record EnquiryRequest(string ParentName,string Phone,string? Email,int? ClassRoomId,string? Message);
 public record StudyMaterialRequest(int ClassRoomId,int SubjectId,string Title,string? Description,string ResourceType,string ResourceUrl);
+public record OnlineClassRequest(int ClassRoomId,int SubjectId,int? TeacherUserId,string Title,string? Description,string Platform,string MeetingUrl,string? MeetingId,string? Passcode,DateTime StartsAtUtc,int DurationMinutes,string? RecordingUrl);
+public record AttendanceRegisterEntry(int StudentId,string Status);
+public record AttendanceRegisterRequest(int ClassRoomId,DateOnly Date,List<AttendanceRegisterEntry> Entries);
+public record TeacherAttendanceMarkRequest(int TeacherUserId,DateOnly Date,string Status,string? Remarks);
 public record ApproveAdmissionRequest(string StudentFirstName,string StudentLastName,string StudentEmail,int ClassRoomId,DateOnly? DateOfBirth,string? Gender,string? Address);

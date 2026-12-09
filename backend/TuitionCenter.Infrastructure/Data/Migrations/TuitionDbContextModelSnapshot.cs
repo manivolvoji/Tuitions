@@ -564,6 +564,86 @@ namespace TuitionManagement.API.Data.Migrations
                     b.HasOne("TuitionManagement.API.Models.Student", null).WithMany().HasForeignKey("StudentId").OnDelete(DeleteBehavior.Restrict).IsRequired();
                 });
 
+            modelBuilder.Entity("TuitionManagement.API.Models.OnlineClass", b =>
+                {
+                    b.Property<long>("Id").ValueGeneratedOnAdd().HasColumnType("bigint");
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+                    b.Property<int>("ClassRoomId").HasColumnType("int");
+                    b.Property<DateTime>("CreatedAtUtc").HasColumnType("datetime(6)");
+                    b.Property<int>("CreatedByUserId").HasColumnType("int");
+                    b.Property<string>("Description").HasMaxLength(2000).HasColumnType("varchar(2000)");
+                    b.Property<int>("DurationMinutes").HasColumnType("int");
+                    b.Property<string>("MeetingId").HasMaxLength(100).HasColumnType("varchar(100)");
+                    b.Property<string>("MeetingUrl").IsRequired().HasMaxLength(1000).HasColumnType("varchar(1000)");
+                    b.Property<string>("Passcode").HasMaxLength(100).HasColumnType("varchar(100)");
+                    b.Property<string>("Platform").IsRequired().HasMaxLength(40).HasColumnType("varchar(40)");
+                    b.Property<string>("RecordingUrl").HasMaxLength(1000).HasColumnType("varchar(1000)");
+                    b.Property<DateTime>("StartsAtUtc").HasColumnType("datetime(6)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("varchar(20)");
+                    b.Property<int>("SubjectId").HasColumnType("int");
+                    b.Property<int>("TeacherUserId").HasColumnType("int");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(160).HasColumnType("varchar(160)");
+                    b.Property<DateTime?>("UpdatedAtUtc").HasColumnType("datetime(6)");
+                    b.HasKey("Id");
+                    b.HasIndex("CreatedByUserId");
+                    b.HasIndex("SubjectId");
+                    b.HasIndex("ClassRoomId", "StartsAtUtc");
+                    b.HasIndex("TeacherUserId", "StartsAtUtc");
+                    b.ToTable("tuition_online_classes", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionManagement.API.Models.OnlineClassAttendance", b =>
+                {
+                    b.Property<long>("Id").ValueGeneratedOnAdd().HasColumnType("bigint");
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+                    b.Property<DateTime>("JoinedAtUtc").HasColumnType("datetime(6)");
+                    b.Property<long>("OnlineClassId").HasColumnType("bigint");
+                    b.Property<int>("StudentId").HasColumnType("int");
+                    b.HasKey("Id");
+                    b.HasIndex("StudentId");
+                    b.HasIndex("OnlineClassId", "StudentId").IsUnique();
+                    b.ToTable("tuition_online_class_attendance", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionManagement.API.Models.TeacherAttendance", b =>
+                {
+                    b.Property<long>("Id").ValueGeneratedOnAdd().HasColumnType("bigint");
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+                    b.Property<DateTime?>("CheckInAtUtc").HasColumnType("datetime(6)");
+                    b.Property<DateTime?>("CheckOutAtUtc").HasColumnType("datetime(6)");
+                    b.Property<DateOnly>("Date").HasColumnType("date");
+                    b.Property<int?>("MarkedByUserId").HasColumnType("int");
+                    b.Property<string>("Remarks").HasMaxLength(300).HasColumnType("varchar(300)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("varchar(20)");
+                    b.Property<int>("TeacherUserId").HasColumnType("int");
+                    b.Property<DateTime>("UpdatedAtUtc").HasColumnType("datetime(6)");
+                    b.HasKey("Id");
+                    b.HasIndex("Date");
+                    b.HasIndex("MarkedByUserId");
+                    b.HasIndex("TeacherUserId", "Date").IsUnique();
+                    b.ToTable("tuition_teacher_attendance", (string)null);
+                });
+
+            modelBuilder.Entity("TuitionManagement.API.Models.TeacherAttendance", b =>
+                {
+                    b.HasOne("TuitionManagement.API.Models.AppUser", null).WithMany().HasForeignKey("MarkedByUserId").OnDelete(DeleteBehavior.SetNull);
+                    b.HasOne("TuitionManagement.API.Models.AppUser", null).WithMany().HasForeignKey("TeacherUserId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
+            modelBuilder.Entity("TuitionManagement.API.Models.OnlineClass", b =>
+                {
+                    b.HasOne("TuitionManagement.API.Models.ClassRoom", null).WithMany().HasForeignKey("ClassRoomId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("TuitionManagement.API.Models.AppUser", null).WithMany().HasForeignKey("CreatedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("TuitionManagement.API.Models.Subject", null).WithMany().HasForeignKey("SubjectId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("TuitionManagement.API.Models.AppUser", null).WithMany().HasForeignKey("TeacherUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                });
+
+            modelBuilder.Entity("TuitionManagement.API.Models.OnlineClassAttendance", b =>
+                {
+                    b.HasOne("TuitionManagement.API.Models.OnlineClass", null).WithMany().HasForeignKey("OnlineClassId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("TuitionManagement.API.Models.Student", null).WithMany().HasForeignKey("StudentId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
 #pragma warning restore 612, 618
         }
     }
