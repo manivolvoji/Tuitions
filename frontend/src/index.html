@@ -6,6 +6,15 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101c3d">
+  <script>
+    try {
+      var d = JSON.parse(localStorage.getItem("bp-design") || "{}"), r = document.documentElement;
+      r.dataset.theme = d.theme || "night";
+      if (d.theme && d.theme !== "night") r.classList.add("alt-theme");
+      if (d.motion === false) r.classList.add("no-motion");
+      if (d.mascot === false) r.classList.add("no-mascot");
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

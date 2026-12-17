@@ -1,20 +1,25 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TuitionManagement.API.BAL;
+using TuitionCenter.BAL;
 
-namespace TuitionManagement.API.Controllers;
+namespace TuitionCenter.API.Controllers;
 
-[ApiController]
+/// <summary>Dashboard numbers. The role in the URL must match the signed-in user's role.</summary>
 [Route("api/dashboard")]
 [Authorize]
-public sealed class DashboardController(CoreWorkflowService workflows) : ApiControllerBase
+public sealed class DashboardController(DashboardBAL dashboard) : ApiControllerBase
 {
+    /// <summary>
+    /// GET /api/dashboard/{role} — handled by <see cref="DashboardBAL.Get"/>.
+    /// Validation and business rules live in the BAL; this action only passes the caller and input through.
+    /// </summary>
+    /// <param name="role">The role value.</param>
+    /// <param name="ct">Cancelled when the client disconnects.</param>
+    /// <returns>The standard envelope { statusCode, message, data } with the BAL result's HTTP status.</returns>
     [HttpGet("{role}")]
     public async Task<IActionResult> Get(string role, CancellationToken ct)
     {
-        var actual = User.FindFirstValue(ClaimTypes.Role)!;
-        if (!string.Equals(actual, role, StringComparison.OrdinalIgnoreCase)) return Forbid();
-        return Respond(await workflows.Dashboard(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!), actual, ct));
+        if (!string.Equals(Role, role, StringComparison.OrdinalIgnoreCase)) return Forbid();
+        return Respond(await dashboard.Get(UserId, Role, ct));
     }
 }

@@ -1,41 +1,89 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using System.Security.Claims;
-using TuitionManagement.API.BAL;
-using TuitionManagement.API.Contracts;
+using TuitionCenter.BAL.Models.Requests;
+using TuitionCenter.BAL;
 
-namespace TuitionManagement.API.Controllers;
+namespace TuitionCenter.API.Controllers;
 
+/// <summary>Sign in, token refresh, sign out and password changes. Rate limits are set up in Extensions/RateLimitingSetup.cs.</summary>
 [Route("api/auth")]
-public sealed class AuthController(AuthService auth) : ApiControllerBase
+public sealed class AuthController(AuthBAL auth) : ApiControllerBase
 {
+    private string? ClientIp => HttpContext.Connection.RemoteIpAddress?.ToString();
+
+    /// <summary>
+    /// POST /api/auth/login — handled by <see cref="AuthBAL.Login"/>.
+    /// Validation and business rules live in the BAL; this action only passes the caller and input through.
+    /// </summary>
+    /// <param name="request">The request body.</param>
+    /// <param name="ct">Cancelled when the client disconnects.</param>
+    /// <returns>The standard envelope { statusCode, message, data } with the BAL result's HTTP status.</returns>
     [HttpPost("login")]
     [EnableRateLimiting("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
-        Respond(await auth.Login(request, HttpContext.Connection.RemoteIpAddress?.ToString(), cancellationToken));
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken ct)
+        => Respond(await auth.Login(request, ClientIp, ct));
 
+    /// <summary>
+    /// POST /api/auth/refresh-token — handled by <see cref="AuthBAL.Refresh"/>.
+    /// Validation and business rules live in the BAL; this action only passes the caller and input through.
+    /// </summary>
+    /// <param name="request">The request body.</param>
+    /// <param name="ct">Cancelled when the client disconnects.</param>
+    /// <returns>The standard envelope { statusCode, message, data } with the BAL result's HTTP status.</returns>
     [AllowAnonymous]
     [HttpPost("refresh-token")]
     [EnableRateLimiting("login")]
-    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request, CancellationToken ct) => Respond(await auth.Refresh(request.RefreshToken, HttpContext.Connection.RemoteIpAddress?.ToString(), ct));
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request, CancellationToken ct)
+        => Respond(await auth.Refresh(request.RefreshToken, ClientIp, ct));
 
+    /// <summary>
+    /// POST /api/auth/forgot-password — handled by <see cref="AuthBAL.ForgotPassword"/>.
+    /// Validation and business rules live in the BAL; this action only passes the caller and input through.
+    /// </summary>
+    /// <param name="request">The request body.</param>
+    /// <param name="ct">Cancelled when the client disconnects.</param>
+    /// <returns>The standard envelope { statusCode, message, data } with the BAL result's HTTP status.</returns>
     [AllowAnonymous]
     [HttpPost("forgot-password")]
     [EnableRateLimiting("password-recovery")]
-    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken ct) => Respond(await auth.ForgotPassword(request.Email, ct));
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken ct)
+        => Respond(await auth.ForgotPassword(request.Email, ct));
 
+    /// <summary>
+    /// POST /api/auth/reset-password — handled by <see cref="AuthBAL.ResetPassword"/>.
+    /// Validation and business rules live in the BAL; this action only passes the caller and input through.
+    /// </summary>
+    /// <param name="request">The request body.</param>
+    /// <param name="ct">Cancelled when the client disconnects.</param>
+    /// <returns>The standard envelope { statusCode, message, data } with the BAL result's HTTP status.</returns>
     [AllowAnonymous]
     [HttpPost("reset-password")]
     [EnableRateLimiting("password-recovery")]
-    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken ct) => Respond(await auth.ResetPassword(request, ct));
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken ct)
+        => Respond(await auth.ResetPassword(request, ct));
 
+    /// <summary>
+    /// POST /api/auth/change-password — handled by <see cref="AuthBAL.ChangePassword"/>.
+    /// Validation and business rules live in the BAL; this action only passes the caller and input through.
+    /// </summary>
+    /// <param name="request">The request body.</param>
+    /// <param name="ct">Cancelled when the client disconnects.</param>
+    /// <returns>The standard envelope { statusCode, message, data } with the BAL result's HTTP status.</returns>
     [Authorize]
     [HttpPost("change-password")]
-    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken) =>
-        Respond(await auth.ChangePassword(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!), request, cancellationToken));
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken ct)
+        => Respond(await auth.ChangePassword(UserId, request, ct));
 
+    /// <summary>
+    /// POST /api/auth/logout — handled by <see cref="AuthBAL.Logout"/>.
+    /// Validation and business rules live in the BAL; this action only passes the caller and input through.
+    /// </summary>
+    /// <param name="request">The request body.</param>
+    /// <param name="ct">Cancelled when the client disconnects.</param>
+    /// <returns>The standard envelope { statusCode, message, data } with the BAL result's HTTP status.</returns>
     [Authorize]
     [HttpPost("logout")]
-    public async Task<IActionResult> Logout([FromBody] LogoutRequest request, CancellationToken ct) => Respond(await auth.Logout(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!), request.RefreshToken, ct));
+    public async Task<IActionResult> Logout([FromBody] LogoutRequest request, CancellationToken ct)
+        => Respond(await auth.Logout(UserId, request.RefreshToken, ct));
 }

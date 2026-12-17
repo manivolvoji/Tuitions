@@ -326,7 +326,7 @@
 
       <div class="side-bottom">
         <div class="profile-chip">
-          <span class="profile-avatar">{{initials}}</span>
+          <span class="profile-avatar">@if (photoUrl) { <img [src]="photoUrl" alt=""> } @else { {{initials}} }</span>
           <span><b>{{user.firstName}} {{user.lastName}}</b><small>{{user.role}}</small></span>
           <button class="dots" (click)="logout()" title="Sign out" aria-label="Sign out">&rarr;</button>
         </div>
@@ -345,7 +345,30 @@
           <button class="icon-btn" (click)="select('Notifications')" title="Notifications" aria-label="Notifications">
             &#128276;<span class="notif-dot" *ngIf="unreadNotifications"></span>
           </button>
-          <span class="profile-avatar">{{initials}}</span>
+          <div class="profile-menu">
+            <button type="button" class="profile-avatar profile-trigger" (click)="toggleProfile($event)" [attr.aria-expanded]="profileOpen" aria-haspopup="dialog" aria-label="Open your profile" title="Your profile">
+              @if (photoUrl) { <img [src]="photoUrl" alt=""> } @else { {{initials}} }
+            </button>
+            @if (profileOpen) {
+              <div class="profile-card" role="dialog" aria-label="Your profile">
+                <div class="profile-card-photo">
+                  @if (photoUrl) { <img [src]="photoUrl" [alt]="'Profile photo of ' + user.firstName + ' ' + user.lastName"> } @else { <span>{{initials}}</span> }
+                </div>
+                <b class="profile-card-name">{{myProfile?.fullName ?? (user.firstName + ' ' + user.lastName)}}</b>
+                <span class="profile-card-role">{{user.role}}</span>
+                <small class="profile-card-email">{{myProfile?.email ?? user.email}}</small>
+                <div class="profile-card-actions">
+                  <label class="btn btn-primary" [class.disabled]="profileBusy">
+                    {{profileBusy ? 'Saving...' : (photoUrl ? 'Change photo' : 'Upload photo')}}
+                    <input type="file" accept="image/png,image/jpeg" (change)="uploadProfilePhoto($event)" [disabled]="profileBusy" hidden>
+                  </label>
+                  @if (photoUrl) { <button type="button" class="subtle-btn" (click)="removeProfilePhoto()" [disabled]="profileBusy">Remove</button> }
+                </div>
+                <small class="profile-card-hint">PNG or JPG, up to 2 MB.</small>
+                @if (profileMessage) { <p class="form-message" role="status">{{profileMessage}}</p> }
+              </div>
+            }
+          </div>
         </div>
       </header>
 
@@ -357,6 +380,33 @@
             <p>A good day to make a little progress.</p>
           </div>
           <button class="btn btn-primary" *ngIf="user.role==='Admin'" (click)="select('Students')">+ Add a student</button>
+          <svg class="mascot" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="mHead" cx="35%" cy="25%" r="85%"><stop offset="0" style="stop-color:var(--m-h1, #b9f4ff)"/><stop offset="0.45" style="stop-color:var(--m-h2, #4aa8f0)"/><stop offset="1" style="stop-color:var(--m-h3, #2a3fc0)"/></radialGradient>
+              <radialGradient id="mBody" cx="35%" cy="20%" r="90%"><stop offset="0" style="stop-color:var(--m-b1, #d9c4ff)"/><stop offset="0.5" style="stop-color:var(--m-b2, #7a54ee)"/><stop offset="1" style="stop-color:var(--m-b3, #3a1fa8)"/></radialGradient>
+              <linearGradient id="mVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--m-v1, #101a48)"/><stop offset="1" style="stop-color:var(--m-v2, #050a26)"/></linearGradient>
+              <radialGradient id="mEye" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#eafffb"/><stop offset="0.5" style="stop-color:var(--m-e1, #58f0b5)"/><stop offset="1" style="stop-color:var(--m-e2, #18b57c)"/></radialGradient>
+              <radialGradient id="mHeart" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd1e0"/><stop offset="0.5" style="stop-color:var(--m-k1, #ff5c8a)"/><stop offset="1" style="stop-color:var(--m-k2, #c2155a)"/></radialGradient>
+            </defs>
+            <ellipse cx="100" cy="188" rx="52" ry="8" fill="#000" opacity="0.35"/>
+            <line x1="100" y1="22" x2="100" y2="40" style="stroke:var(--m-h2, #9ab8ff)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="100" cy="18" r="8" style="fill:var(--m-k1, #ff5c8a)"/><circle cx="97" cy="15" r="2.6" fill="#fff" opacity="0.9"/>
+            <path d="M52 132 Q100 118 148 132 L156 168 Q100 186 44 168 Z" fill="url(#mBody)"/>
+            <path d="M60 138 Q100 128 140 138" stroke="#fff" stroke-opacity="0.45" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M100 168 C84 156 84 146 93 146 C97 146 100 149 100 149 C100 149 103 146 107 146 C116 146 116 156 100 168 Z" fill="url(#mHeart)"/>
+            <ellipse cx="38" cy="150" rx="13" ry="17" fill="url(#mBody)" transform="rotate(18 38 150)"/>
+            <ellipse cx="162" cy="150" rx="13" ry="17" fill="url(#mBody)" transform="rotate(-18 162 150)"/>
+            <rect x="34" y="42" width="132" height="96" rx="42" fill="url(#mHead)"/>
+            <rect x="34" y="42" width="132" height="96" rx="42" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
+            <path d="M52 62 Q70 48 100 48" stroke="#fff" stroke-opacity="0.7" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <rect x="46" y="62" width="108" height="62" rx="30" fill="url(#mVisor)"/>
+            <rect x="46" y="62" width="108" height="62" rx="30" fill="none" style="stroke:var(--m-v3, #6fe3ff)" stroke-opacity="0.5" stroke-width="2"/>
+            <ellipse class="eye" cx="78" cy="92" rx="11" ry="13" fill="url(#mEye)"/>
+            <ellipse class="eye" cx="122" cy="92" rx="11" ry="13" fill="url(#mEye)"/>
+            <ellipse cx="74" cy="86" rx="3.6" ry="4.4" fill="#fff" opacity="0.9"/><ellipse cx="118" cy="86" rx="3.6" ry="4.4" fill="#fff" opacity="0.9"/>
+            <path d="M90 108 Q100 116 110 108" style="stroke:var(--m-e1, #58f0b5)" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <circle cx="30" cy="92" r="10" fill="url(#mBody)"/><circle cx="170" cy="92" r="10" fill="url(#mBody)"/>
+          </svg>
         </div>
 
         <section class="panel data-entry" *ngIf="tab==='Teachers' && user.role==='Admin'">
@@ -523,9 +573,9 @@
             <div><span class="section-tag">STUDENT RECORDS</span><h2>{{studentEditId ? "Edit student" : "Add a student"}}</h2></div>
             <span class="badge">Admin</span>
           </div>
-          <form class="data-form" (ngSubmit)="addStudent()">
-            <label>First name<input name="firstName" [(ngModel)]="studentDraft.firstName" required maxlength="100"></label>
-            <label>Last name<input name="lastName" [(ngModel)]="studentDraft.lastName" required maxlength="100"></label>
+          <form class="data-form" #studentForm="ngForm" (ngSubmit)="studentForm.valid ? addStudent() : studentMessage='Please fix the invalid fields (phone: 10 digits starting 6-9, valid email, letters-only names).'">
+            <label>First name<input name="firstName" [(ngModel)]="studentDraft.firstName" required pattern="[A-Za-z][A-Za-z .'-]{1,99}" maxlength="100" title="Letters, spaces, . ' - only"></label>
+            <label>Last name<input name="lastName" [(ngModel)]="studentDraft.lastName" required pattern="[A-Za-z][A-Za-z .'-]{1,99}" maxlength="100" title="Letters, spaces, . ' - only"></label>
             <label>Email / login<input name="email" type="email" [(ngModel)]="studentDraft.email" required></label>
             <label *ngIf="!studentEditId">Temporary password<input name="password" type="password" [(ngModel)]="studentDraft.password" required minlength="10"></label>
             <label>Class
@@ -536,13 +586,13 @@
                 }
               </select>
             </label>
-            <label>Parent / guardian<input name="parentName" [(ngModel)]="studentDraft.parentName"></label>
-            <label>Parent phone<input name="parentPhone" type="tel" [(ngModel)]="studentDraft.parentPhone"></label>
-            <label>Parent email<input name="parentEmail" type="email" [(ngModel)]="studentDraft.parentEmail"></label>
-            <label>Student phone<input name="studentPhone" type="tel" [(ngModel)]="studentDraft.phone"></label>
-            <label>Address<input name="studentAddress" [(ngModel)]="studentDraft.address"></label>
-            <label>Gender<input name="studentGender" [(ngModel)]="studentDraft.gender"></label>
-            <label>Date of birth<input name="studentDob" type="date" [(ngModel)]="studentDraft.dateOfBirth"></label>
+            <label>Parent / guardian<input name="parentName" [(ngModel)]="studentDraft.parentName" pattern="[A-Za-z][A-Za-z .'-]{1,99}" maxlength="100" title="Letters, spaces, . ' - only"></label>
+            <label>Parent phone<input name="parentPhone" type="tel" [(ngModel)]="studentDraft.parentPhone" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" title="10-digit mobile number starting with 6-9" placeholder="10-digit mobile"></label>
+            <label>Parent email<input name="parentEmail" type="email" [(ngModel)]="studentDraft.parentEmail" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+.[A-Za-z]{2,}" maxlength="150"></label>
+            <label>Student phone<input name="studentPhone" type="tel" [(ngModel)]="studentDraft.phone" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" title="10-digit mobile number starting with 6-9" placeholder="10-digit mobile"></label>
+            <label>Address<input name="studentAddress" [(ngModel)]="studentDraft.address" maxlength="250" pattern="[A-Za-z0-9 ,./#-]{3,250}" title="Letters, numbers and , . / # - only"></label>
+            <label>Gender<select name="studentGender" [(ngModel)]="studentDraft.gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+            <label>Date of birth<input name="studentDob" type="date" [(ngModel)]="studentDraft.dateOfBirth" min="1990-01-01" [max]="today"></label>
             <div class="form-actions">
               <button class="btn btn-primary" type="submit" [disabled]="studentBusy || !classes.length">{{studentBusy ? 'Saving...' : studentEditId ? 'Save student' : 'Add student'}}</button>
               <button *ngIf="studentEditId" type="button" class="subtle-btn" (click)="cancelStudentEdit()">Cancel</button>
@@ -580,6 +630,30 @@
                 }
                 @if (!students.length) {
                   <tr><td colspan="5">No students found.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" *ngIf="tab==='Students' && user.role==='Teacher'">
+          <div class="panel-head list-head">
+            <div><span class="section-tag">MY TEACHING</span><h2>My students</h2></div>
+            <span class="count-chip">{{students.length}} {{students.length === 1 ? 'student' : 'students'}}</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>CLASS</th></tr></thead>
+              <tbody>
+                @for (s of students; track s.id) {
+                  <tr>
+                    <td><b>{{s.firstName}} {{s.lastName}}</b></td>
+                    <td>{{s.admissionNumber}}</td>
+                    <td>{{s.className}} / {{s.section}}</td>
+                  </tr>
+                }
+                @if (!students.length) {
+                  <tr><td colspan="3">No students are assigned to your classes yet.</td></tr>
                 }
               </tbody>
             </table>
@@ -1072,7 +1146,7 @@
                 <b>{{n.title}}</b>
                 <p>{{n.message}}</p>
                 <small>{{n.createdAtUtc | date:'medium'}}</small>
-                <a class="text-link" *ngIf="n.link" [routerLink]="n.link">Open &rarr;</a>
+                <button type="button" class="text-link link-btn" (click)="openNotification(n)">Open &rarr;</button>
               </div>
               <button *ngIf="!n.isRead" class="subtle-btn" (click)="markNotificationRead(n)">Mark read</button>
             </article>
@@ -1482,14 +1556,14 @@
             <span class="badge">{{studentProfile.admissionNumber}}</span>
           </div>
           <p class="profile-meta">{{studentProfile.className}} / {{studentProfile.section}} &middot; {{studentProfile.academicYear}}</p>
-          <form class="data-form" (ngSubmit)="updateStudentProfile()">
-            <label>Phone<input name="profilePhone" [(ngModel)]="studentProfile.phone"></label>
-            <label>Address<input name="profileAddress" [(ngModel)]="studentProfile.address"></label>
-            <label>Gender<input name="profileGender" [(ngModel)]="studentProfile.gender"></label>
-            <label>Date of birth<input name="profileDob" type="date" [(ngModel)]="studentProfile.dateOfBirth"></label>
-            <label>Parent / guardian<input name="profileParent" [(ngModel)]="studentProfile.parentName"></label>
-            <label>Parent phone<input name="profileParentPhone" [(ngModel)]="studentProfile.parentPhone"></label>
-            <label>Parent email<input name="profileParentEmail" type="email" [(ngModel)]="studentProfile.parentEmail"></label>
+          <form class="data-form" #profileForm="ngForm" (ngSubmit)="profileForm.valid ? updateStudentProfile() : studentProfileMessage='Please fix the invalid fields (phone: 10 digits starting 6-9, valid email, letters-only names).'">
+            <label>Phone<input name="profilePhone" type="tel" [(ngModel)]="studentProfile.phone" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" title="10-digit mobile number starting with 6-9" placeholder="10-digit mobile"></label>
+            <label>Address<input name="profileAddress" [(ngModel)]="studentProfile.address" maxlength="250" pattern="[A-Za-z0-9 ,./#-]{3,250}" title="Letters, numbers and , . / # - only"></label>
+            <label>Gender<select name="profileGender" [(ngModel)]="studentProfile.gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+            <label>Date of birth<input name="profileDob" type="date" [(ngModel)]="studentProfile.dateOfBirth" min="1990-01-01" [max]="today"></label>
+            <label>Parent / guardian<input name="profileParent" [(ngModel)]="studentProfile.parentName" pattern="[A-Za-z][A-Za-z .'-]{1,99}" maxlength="100" title="Letters, spaces, . ' - only"></label>
+            <label>Parent phone<input name="profileParentPhone" type="tel" [(ngModel)]="studentProfile.parentPhone" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" title="10-digit mobile number starting with 6-9" placeholder="10-digit mobile"></label>
+            <label>Parent email<input name="profileParentEmail" type="email" [(ngModel)]="studentProfile.parentEmail" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+.[A-Za-z]{2,}" maxlength="150"></label>
             <div class="form-actions"><button class="btn btn-primary" type="submit">Save profile</button></div>
           </form>
           <p class="form-message" *ngIf="studentProfileMessage" role="status">{{studentProfileMessage}}</p>
@@ -1675,5 +1749,52 @@
         <footer class="workspace-foot">Made for curious minds <span>&#10022;</span></footer>
       </div>
     </main>
+  </div>
+}
+
+<button class="design-fab" type="button" (click)="designOpen=!designOpen" [attr.aria-expanded]="designOpen" title="Design settings" aria-label="Design settings">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3Z" fill="currentColor" opacity=".9"/><circle cx="7.5" cy="11" r="1.5" fill="#fff"/><circle cx="10.5" cy="7.2" r="1.5" fill="#fff"/><circle cx="15" cy="7.5" r="1.5" fill="#fff"/></svg>
+  <span>Theme</span>
+</button>
+@if (designOpen) {
+  <div class="design-backdrop" (click)="designOpen=false"></div>
+  <section class="design-panel" role="dialog" aria-label="Design settings">
+    <header class="design-head">
+      <div><span class="section-tag">DESIGN SETTINGS</span><h3>Pick a look for your mood</h3></div>
+      <button class="design-close" type="button" (click)="designOpen=false" aria-label="Close">&times;</button>
+    </header>
+    <div class="theme-grid">
+      @for (t of themes; track t.id) {
+        <button class="theme-option" type="button" [class.active]="design.theme===t.id" [attr.aria-pressed]="design.theme===t.id" (click)="setDesign({theme:t.id})">
+          <span class="theme-swatch" [style.background]="t.sw[0]">
+            <i [style.background]="t.sw[1]"></i><i [style.background]="t.sw[2]"></i>
+          </span>
+          <b>{{t.name}}</b><small>{{t.mood}}</small>
+        </button>
+      }
+      <button class="theme-option surprise" type="button" (click)="surpriseTheme()">
+        <span class="theme-swatch dice">?</span><b>Surprise me</b><small>Pick one at random</small>
+      </button>
+    </div>
+    <label class="design-toggle"><input type="checkbox" [checked]="design.motion" (change)="setDesign({motion:$any($event.target).checked})"> 3D motion and animations</label>
+    <label class="design-toggle"><input type="checkbox" [checked]="design.mascot" (change)="setDesign({mascot:$any($event.target).checked})"> Show the robot mascot</label>
+    <small class="design-note">Saved on this device. Change it any time.</small>
+  </section>
+}
+
+<!-- Notification popup: at the top level so its backdrop covers the whole screen. -->
+@if (openedNotification; as n) {
+  <div class="modal-backdrop" (click)="closeNotification()">
+    <div class="notification-modal" role="dialog" aria-modal="true" aria-labelledby="notification-modal-title" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close" (click)="closeNotification()" aria-label="Close">&times;</button>
+      <span class="section-tag">NOTIFICATION</span>
+      <h3 id="notification-modal-title">{{n.title}}</h3>
+      <small class="modal-date">{{n.createdAtUtc | date:'medium'}} &middot; {{n.isRead ? 'Read' : 'Marking as read...'}}</small>
+      <p class="modal-message">{{n.message}}</p>
+      <div class="modal-actions">
+        @if (notificationTab(n.link); as target) { <button type="button" class="btn btn-primary" (click)="goToNotificationTab(target)">Go to {{target}}</button> }
+        <button type="button" class="subtle-btn" (click)="closeNotification()">Close</button>
+      </div>
+    </div>
   </div>
 }

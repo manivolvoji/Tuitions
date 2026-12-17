@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    DAL (Data Access Layer)
+    Owns everything that talks to MySQL: entities, the EF Core DbContext, migrations,
+    repositories and the development seed data. Nothing above this layer uses EF Core directly.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+    <!-- Pins EF Core to the same patch as the Design package so only one EF version is loaded. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.11"><PrivateAssets>all</PrivateAssets></PackageReference>
+    <!-- Pinned above Pomelo's 2.4.0 to pick up a security fix (GHSA-473q-m89c-ghf8). -->
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Stored procedure scripts, installed at startup by Common/StoredProcedureDeployer.cs. -->
+    <EmbeddedResource Include="StoredProcedures\*.sql" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BrightPath – 3D design options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: #f4f5f9; color: #1d2340; padding: 36px; }
+  header.page { max-width: 1180px; margin: 0 auto 28px; }
+  header.page h1 { font-size: 30px; }
+  header.page p { color: #5b6383; margin-top: 6px; }
+  .opt { max-width: 1180px; margin: 0 auto 44px; }
+  .opt > h2 { font-size: 22px; display: flex; gap: 12px; align-items: center; }
+  .opt > h2 span { font-size: 13px; background: #1d2340; color: #fff; border-radius: 999px; padding: 4px 12px; }
+  .opt > p { color: #5b6383; margin: 6px 0 14px; max-width: 820px; }
+
+  /* ---------- shared mockup layout ---------- */
+  .mock { display: grid; grid-template-columns: 210px 1fr; min-height: 560px; border-radius: 26px; overflow: hidden; position: relative; }
+  .mock aside { padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 1; }
+  .logo { font-weight: 800; font-size: 19px; margin-bottom: 22px; display: flex; gap: 10px; align-items: center; }
+  .logo i { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-style: normal; }
+  .nav { padding: 11px 14px; border-radius: 13px; font-size: 14px; font-weight: 600; }
+  .mock main { padding: 22px 26px; display: flex; flex-direction: column; gap: 18px; position: relative; z-index: 1; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 16px; font-size: 14px; }
+  .top b { font-weight: 700; }
+  .av { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+  .hero { position: relative; border-radius: 24px; padding: 28px 30px; min-height: 172px; display: flex; flex-direction: column; justify-content: center; overflow: visible; }
+  .hero small { font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+  .hero h3 { font-size: 30px; margin: 6px 0 4px; }
+  .hero p { font-size: 14px; }
+  .hero button { margin-top: 14px; width: max-content; border: 0; padding: 11px 20px; border-radius: 13px; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .hero svg { position: absolute; right: 26px; bottom: -6px; width: 170px; height: 170px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .stat { border-radius: 20px; padding: 18px; position: relative; transition: transform .35s; }
+  .stat:hover { transform: perspective(700px) rotateX(6deg) rotateY(-6deg) translateY(-4px); }
+  .stat small { font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+  .stat strong { display: block; font-size: 30px; margin: 8px 0 2px; }
+  .stat span { font-size: 13px; }
+  .stat i { position: absolute; right: 16px; top: 16px; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-style: normal; font-size: 20px; font-weight: 800; }
+  .list { border-radius: 22px; padding: 18px 20px; }
+  .list h4 { font-size: 16px; margin-bottom: 10px; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 10px 6px; border-radius: 14px; font-size: 14px; }
+  .row i { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-weight: 800; }
+  .row em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
+  .row div small { display: block; font-size: 12px; opacity: .7; }
+
+  .eye { animation: blink 4s infinite; transform-origin: center; transform-box: fill-box; }
+  .bot { animation: bob 4s ease-in-out infinite; }
+  @keyframes blink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+  @keyframes bob { 50% { transform: translateY(-8px) } }
+
+  /* ---------- A · Night Glass (current) ---------- */
+  .t-a .mock { background: radial-gradient(circle at 15% 10%, #3b2a8a 0, transparent 40%), radial-gradient(circle at 90% 90%, #0f5b6e 0, transparent 45%), #070b1f; color: #eaf0ff; }
+  .t-a aside, .t-a .top, .t-a .stat, .t-a .list, .t-a .hero { background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(170,190,255,.18); backdrop-filter: blur(14px); }
+  .t-a aside { border-width: 0 1px 0 0; }
+  .t-a .logo i { background: linear-gradient(135deg, #46d3e6, #8b5cf6); }
+  .t-a .nav { color: #9aa8d6; }
+  .t-a .nav.on { background: linear-gradient(90deg, rgba(70,211,230,.25), rgba(139,92,246,.25)); color: #fff; box-shadow: 0 0 18px rgba(70,211,230,.35); }
+  .t-a .av { background: linear-gradient(135deg, #8b5cf6, #46d3e6); }
+  .t-a .hero small { color: #46d3e6; } .t-a .hero p { color: #b5c0e6; }
+  .t-a .hero button { background: linear-gradient(135deg, #46d3e6, #2a9fd6); color: #04121c; box-shadow: 0 8px 24px rgba(70,211,230,.4); }
+  .t-a .stat small, .t-a .stat span { color: #9aa8d6; }
+  .t-a .stat i { background: radial-gradient(circle at 30% 25%, #9ef3ff, #1aa6c4); box-shadow: 0 10px 22px rgba(70,211,230,.45), inset 0 -4px 8px rgba(0,0,0,.25); color: #04121c; }
+  .t-a .stat:nth-child(2) i { background: radial-gradient(circle at 30% 25%, #d6c4ff, #7c3aed); box-shadow: 0 10px 22px rgba(139,92,246,.45), inset 0 -4px 8px rgba(0,0,0,.25); color: #fff; }
+  .t-a .stat:nth-child(3) i { background: radial-gradient(circle at 30% 25%, #ffe0a3, #f59e0b); box-shadow: 0 10px 22px rgba(245,158,11,.45), inset 0 -4px 8px rgba(0,0,0,.25); }
+  .t-a .row i { background: radial-gradient(circle at 30% 25%, #c7b5ff, #7c3aed); color: #fff; }
+  .t-a .row em { background: rgba(52,211,153,.16); color: #5eead4; }
+
+  /* ---------- B · Soft Clay ---------- */
+  .t-b .mock { background: linear-gradient(160deg, #eef0ff, #fdf0f6); color: #2b2f55; }
+  .t-b aside { background: #f6f7ff; box-shadow: inset -6px 0 14px rgba(120,130,200,.12); }
+  .t-b .logo i { background: linear-gradient(145deg, #ffb3c8, #ff7aa2); color: #fff; box-shadow: 6px 6px 14px rgba(255,122,162,.35), inset -3px -3px 6px rgba(0,0,0,.08), inset 3px 3px 6px rgba(255,255,255,.6); }
+  .t-b .nav { color: #7a80a8; }
+  .t-b .nav.on { background: #fff; color: #5b5bd6; box-shadow: 8px 8px 18px rgba(120,130,200,.25), -6px -6px 14px #fff; }
+  .t-b .top, .t-b .stat, .t-b .list { background: #f8f9ff; box-shadow: 12px 12px 28px rgba(120,130,200,.22), -10px -10px 24px #ffffff; }
+  .t-b .av { background: linear-gradient(145deg, #a5b4fc, #6366f1); color: #fff; box-shadow: inset 2px 2px 5px rgba(255,255,255,.5), 4px 4px 10px rgba(99,102,241,.35); }
+  .t-b .hero { background: linear-gradient(135deg, #a5b4fc, #c4b5fd 55%, #f9a8d4); color: #fff; box-shadow: 16px 18px 36px rgba(140,120,230,.35), inset 4px 4px 12px rgba(255,255,255,.45), inset -6px -6px 16px rgba(80,60,180,.2); }
+  .t-b .hero small { color: #fff; opacity: .85; }
+  .t-b .hero button { background: #fff; color: #5b5bd6; box-shadow: 6px 8px 16px rgba(80,60,180,.25), inset -2px -3px 6px rgba(120,130,200,.25); }
+  .t-b .stat small, .t-b .stat span { color: #7a80a8; }
+  .t-b .stat i { color: #fff; background: linear-gradient(145deg, #6ee7b7, #10b981); box-shadow: 6px 8px 16px rgba(16,185,129,.35), inset 3px 3px 6px rgba(255,255,255,.5), inset -3px -4px 8px rgba(0,0,0,.12); }
+  .t-b .stat:nth-child(2) i { background: linear-gradient(145deg, #a5b4fc, #6366f1); box-shadow: 6px 8px 16px rgba(99,102,241,.35), inset 3px 3px 6px rgba(255,255,255,.5), inset -3px -4px 8px rgba(0,0,0,.12); }
+  .t-b .stat:nth-child(3) i { background: linear-gradient(145deg, #fdba74, #f97316); box-shadow: 6px 8px 16px rgba(249,115,22,.35), inset 3px 3px 6px rgba(255,255,255,.5), inset -3px -4px 8px rgba(0,0,0,.12); }
+  .t-b .row i { color: #fff; background: linear-gradient(145deg, #f9a8d4, #ec4899); box-shadow: inset 2px 2px 5px rgba(255,255,255,.5), 4px 5px 10px rgba(236,72,153,.3); }
+  .t-b .row em { background: #dcfce7; color: #15803d; box-shadow: inset 2px 2px 4px rgba(0,0,0,.06); }
+
+  /* ---------- C · Neon Grid ---------- */
+  .t-c .mock { background: #05030d; color: #f2eaff; }
+  .t-c .mock::before { content: ""; position: absolute; left: -20%; right: -20%; bottom: -10%; height: 55%; background-image: linear-gradient(rgba(236,72,153,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(236,72,153,.35) 1px, transparent 1px); background-size: 46px 46px; transform: perspective(500px) rotateX(62deg); transform-origin: bottom; mask-image: linear-gradient(to top, #000 10%, transparent 90%); }
+  .t-c .mock::after { content: ""; position: absolute; width: 380px; height: 380px; right: 8%; top: -12%; background: radial-gradient(circle, rgba(168,85,247,.45), transparent 65%); }
+  .t-c aside { background: rgba(10,6,24,.8); border-right: 1px solid rgba(236,72,153,.35); }
+  .t-c .logo i { background: #05030d; border: 2px solid #22d3ee; color: #22d3ee; box-shadow: 0 0 14px #22d3ee, inset 0 0 10px rgba(34,211,238,.5); }
+  .t-c .nav { color: #a59cc8; }
+  .t-c .nav.on { color: #fff; border: 1px solid #ec4899; box-shadow: 0 0 16px rgba(236,72,153,.6), inset 0 0 14px rgba(236,72,153,.3); }
+  .t-c .top, .t-c .stat, .t-c .list { background: rgba(14,8,32,.78); border: 1px solid rgba(34,211,238,.35); box-shadow: 0 0 22px rgba(34,211,238,.12), inset 0 0 24px rgba(168,85,247,.08); }
+  .t-c .av { border: 2px solid #ec4899; color: #ec4899; box-shadow: 0 0 12px #ec4899; }
+  .t-c .hero { background: linear-gradient(120deg, rgba(236,72,153,.22), rgba(34,211,238,.18)); border: 1px solid rgba(236,72,153,.6); box-shadow: 0 0 30px rgba(236,72,153,.3); }
+  .t-c .hero small { color: #22d3ee; text-shadow: 0 0 10px #22d3ee; }
+  .t-c .hero h3 { text-shadow: 0 0 18px rgba(236,72,153,.7); }
+  .t-c .hero p { color: #c9bfe8; }
+  .t-c .hero button { background: transparent; color: #22d3ee; border: 2px solid #22d3ee; box-shadow: 0 0 16px rgba(34,211,238,.6), inset 0 0 12px rgba(34,211,238,.3); }
+  .t-c .stat small, .t-c .stat span { color: #a59cc8; }
+  .t-c .stat strong { text-shadow: 0 0 14px rgba(34,211,238,.6); }
+  .t-c .stat i { background: #05030d; border: 2px solid #22d3ee; color: #22d3ee; box-shadow: 0 0 16px #22d3ee; }
+  .t-c .stat:nth-child(2) i { border-color: #a855f7; color: #c084fc; box-shadow: 0 0 16px #a855f7; }
+  .t-c .stat:nth-child(3) i { border-color: #ec4899; color: #f472b6; box-shadow: 0 0 16px #ec4899; }
+  .t-c .row i { border: 2px solid #a855f7; color: #c084fc; box-shadow: 0 0 10px #a855f7; }
+  .t-c .row em { color: #4ade80; border: 1px solid #4ade80; box-shadow: 0 0 10px rgba(74,222,128,.5); }
+
+  /* ---------- D · Sunrise Layers ---------- */
+  .t-d .mock { background: linear-gradient(150deg, #fff7ed, #ffe4e6 60%, #fde68a); color: #3b1d2e; }
+  .t-d aside { background: linear-gradient(180deg, #7c2d5b, #4c1d3d); color: #fff; }
+  .t-d .logo i { background: linear-gradient(135deg, #fbbf24, #f97316); box-shadow: 0 6px 0 #b45309; }
+  .t-d .nav { color: #f5d0e0; }
+  .t-d .nav.on { background: #fff; color: #7c2d5b; box-shadow: 0 5px 0 #f97316; transform: translateX(6px); }
+  .t-d .top, .t-d .list { background: #fff; box-shadow: 0 6px 0 #fecdd3, 0 18px 30px rgba(124,45,91,.12); }
+  .t-d .av { background: #f97316; color: #fff; box-shadow: 0 4px 0 #c2410c; }
+  .t-d .hero { background: linear-gradient(120deg, #f97316, #ec4899 70%, #a855f7); color: #fff; box-shadow: 0 10px 0 #9d174d, 0 28px 40px rgba(157,23,77,.3); transform: perspective(1200px) rotateX(4deg); }
+  .t-d .hero small { color: #fde68a; }
+  .t-d .hero button { background: #fde68a; color: #7c2d5b; box-shadow: 0 5px 0 #d97706; }
+  .t-d .stat { background: #fff; box-shadow: 0 8px 0 #fed7aa, 0 20px 30px rgba(124,45,91,.12); }
+  .t-d .stat:nth-child(2) { box-shadow: 0 8px 0 #fbcfe8, 0 20px 30px rgba(124,45,91,.12); }
+  .t-d .stat:nth-child(3) { box-shadow: 0 8px 0 #ddd6fe, 0 20px 30px rgba(124,45,91,.12); }
+  .t-d .stat small, .t-d .stat span { color: #9f6b82; }
+  .t-d .stat i { background: #fb923c; color: #fff; box-shadow: 0 6px 0 #c2410c; transform: rotate(-8deg); }
+  .t-d .stat:nth-child(2) i { background: #ec4899; box-shadow: 0 6px 0 #9d174d; transform: rotate(6deg); }
+  .t-d .stat:nth-child(3) i { background: #a855f7; box-shadow: 0 6px 0 #6b21a8; }
+  .t-d .row i { background: #fde68a; color: #7c2d5b; box-shadow: 0 4px 0 #f59e0b; }
+  .t-d .row em { background: #7c2d5b; color: #fff; }
+
+  /* ---------- E · Midnight Emerald ---------- */
+  .t-e .mock { background: radial-gradient(circle at 80% 0%, #134e4a 0, transparent 45%), linear-gradient(160deg, #0b1412, #0f1d1a); color: #e7fff6; }
+  .t-e aside { background: #0d1916; box-shadow: inset -1px 0 0 rgba(52,211,153,.15); }
+  .t-e .logo i { background: linear-gradient(145deg, #fde68a, #d4a72c); color: #1a1405; box-shadow: 0 8px 20px rgba(212,167,44,.35); }
+  .t-e .nav { color: #8fb5a8; }
+  .t-e .nav.on { background: #12221e; color: #fde68a; box-shadow: 6px 6px 14px #060c0b, -4px -4px 12px #1a2f2a; }
+  .t-e .top, .t-e .stat, .t-e .list { background: #12201c; box-shadow: 10px 10px 24px #050a09, -8px -8px 20px #1b302a; }
+  .t-e .av { background: linear-gradient(145deg, #34d399, #059669); color: #052e1f; }
+  .t-e .hero { background: linear-gradient(135deg, #064e3b, #065f46 50%, #0f766e); box-shadow: 0 24px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+  .t-e .hero small { color: #fde68a; } .t-e .hero p { color: #a7f3d0; }
+  .t-e .hero button { background: linear-gradient(145deg, #fde68a, #d4a72c); color: #1a1405; box-shadow: 0 8px 20px rgba(212,167,44,.4); }
+  .t-e .stat small, .t-e .stat span { color: #8fb5a8; }
+  .t-e .stat strong { color: #fde68a; }
+  .t-e .stat i { background: #12201c; color: #34d399; box-shadow: inset 5px 5px 10px #050a09, inset -4px -4px 10px #1f3832; }
+  .t-e .stat:nth-child(2) i { color: #fde68a; } .t-e .stat:nth-child(3) i { color: #5eead4; }
+  .t-e .row i { background: linear-gradient(145deg, #34d399, #059669); color: #052e1f; }
+  .t-e .row em { background: rgba(253,230,138,.14); color: #fde68a; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>BrightPath – pick a 3D design</h1>
+  <p>Five modern styles for the same student overview screen. Hover over the stat cards to see the 3D tilt. Tell me the letter you like (or mix them, for example "B colours with A glass").</p>
+</header>
+
+<template id="screen">
+  <div class="mock">
+    <aside>
+      <div class="logo"><i>B</i>BrightPath</div>
+      <div class="nav on">Overview</div><div class="nav">Timetable</div><div class="nav">Attendance</div>
+      <div class="nav">Homework</div><div class="nav">Results</div><div class="nav">Fees</div>
+    </aside>
+    <main>
+      <div class="top"><span>Workspace / <b>Overview</b></span><div class="av">SJ</div></div>
+      <div class="hero">
+        <small>STUDENT WORKSPACE</small><h3>Good morning, Sara.</h3><p>A good day to make a little progress.</p>
+        <button>View timetable →</button>
+        <svg class="bot" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="H__" cx="35%" cy="30%"><stop offset="0" stop-color="var(--h1)"/><stop offset="1" stop-color="var(--h2)"/></radialGradient>
+            <radialGradient id="B__" cx="35%" cy="30%"><stop offset="0" stop-color="var(--b1)"/><stop offset="1" stop-color="var(--b2)"/></radialGradient>
+          </defs>
+          <ellipse cx="100" cy="188" rx="46" ry="7" fill="rgba(0,0,0,.25)"/>
+          <line x1="100" y1="34" x2="100" y2="16" stroke="var(--h2)" stroke-width="4"/><circle cx="100" cy="14" r="7" fill="var(--bulb)"/>
+          <rect x="40" y="128" width="20" height="34" rx="10" fill="url(#B__)"/><rect x="140" y="128" width="20" height="34" rx="10" fill="url(#B__)"/>
+          <rect x="58" y="114" width="84" height="66" rx="30" fill="url(#B__)"/>
+          <path d="M100 160 l-10 -10 a6 6 0 0 1 10 -7 a6 6 0 0 1 10 7z" fill="var(--bulb)"/>
+          <circle cx="40" cy="80" r="11" fill="url(#H__)"/><circle cx="160" cy="80" r="11" fill="url(#H__)"/>
+          <rect x="44" y="34" width="112" height="90" rx="40" fill="url(#H__)"/>
+          <rect x="60" y="54" width="80" height="50" rx="24" fill="var(--visor)"/>
+          <ellipse class="eye" cx="83" cy="76" rx="8" ry="10" fill="var(--eye)"/><ellipse class="eye" cx="117" cy="76" rx="8" ry="10" fill="var(--eye)"/>
+          <path d="M88 92 q12 9 24 0" stroke="var(--eye)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="74" cy="46" rx="16" ry="6" fill="rgba(255,255,255,.45)"/>
+        </svg>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>ATTENDANCE</small><strong>92%</strong><span>Your learning rhythm</span><i>✓</i></div>
+        <div class="stat"><small>HOMEWORK DUE</small><strong>3</strong><span>This week</span><i>✎</i></div>
+        <div class="stat"><small>FEES PAID</small><strong>₹18,500</strong><span>of ₹24,000</span><i>₹</i></div>
+      </div>
+      <div class="list">
+        <h4>Today's classes</h4>
+        <div class="row"><i>M</i><div>Mathematics · Class 8 A<small>4:00 – 5:00 PM · Mr. Rao</small></div><em>Present</em></div>
+        <div class="row"><i>S</i><div>Science · Class 8 A<small>5:15 – 6:15 PM · Ms. Iyer</small></div><em>Upcoming</em></div>
+      </div>
+    </main>
+  </div>
+</template>
+
+<section class="opt t-a" data-bot="#bfe9ff,#2b7fe0,#d6c4ff,#7c3aed,#0b1030,#5effc8,#ff6fa8">
+  <h2>A · Night Glass <span>current</span></h2>
+  <p>Dark navy and purple with frosted-glass panels, teal glow and glossy 3D icons. Close to the sample you sent. Calm and premium, and easy on the eyes at night.</p>
+</section>
+<section class="opt t-b" data-bot="#ffffff,#a5b4fc,#fbcfe8,#ec4899,#3b3f8f,#a7f3d0,#fbbf24">
+  <h2>B · Soft Clay</h2>
+  <p>Light pastel "claymorphism": puffy, rounded cards that look pressed out of soft clay, with friendly colours. Bright and cheerful, good for kids and parents.</p>
+</section>
+<section class="opt t-c" data-bot="#e0f7ff,#22d3ee,#e9d5ff,#a855f7,#05030d,#22d3ee,#ec4899">
+  <h2>C · Neon Grid</h2>
+  <p>Black background with a glowing 3D perspective grid, neon cyan and pink outlines. Bold, gaming-style look that teenagers like.</p>
+</section>
+<section class="opt t-d" data-bot="#fff7ed,#fb923c,#fbcfe8,#db2777,#4c1d3d,#fde68a,#fde68a">
+  <h2>D · Sunrise Layers</h2>
+  <p>Warm orange-pink-purple gradients and layered "stacked" cards with solid 3D edges, like buttons you can press. Energetic and playful.</p>
+</section>
+<section class="opt t-e" data-bot="#d1fae5,#059669,#fde68a,#b45309,#052e1f,#fde68a,#fde68a">
+  <h2>E · Midnight Emerald</h2>
+  <p>Deep green-black with soft raised (neumorphic) panels and gold accents. Elegant and professional, feels like a premium institute.</p>
+</section>
+
+<script>
+  const tpl = document.getElementById('screen').innerHTML;
+  document.querySelectorAll('.opt').forEach((sec, i) => {
+    const [h1, h2, b1, b2, visor, eye, bulb] = sec.dataset.bot.split(',');
+    sec.insertAdjacentHTML('beforeend', tpl.replaceAll('H__', 'H' + i).replaceAll('B__', 'B' + i));
+    Object.entries({ '--h1': h1, '--h2': h2, '--b1': b1, '--b2': b2, '--visor': visor, '--eye': eye, '--bulb': bulb })
+      .forEach(([k, v]) => sec.style.setProperty(k, v));
+  });
+</script>
+</body>
+</html>

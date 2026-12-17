@@ -5,10 +5,10 @@ Angular + ASP.NET Core 8 + MySQL application for a Nursery to Class 10 tuition c
 ## Stack and layout
 
 - `frontend`: Angular standalone app with guarded role routes, an auth interceptor, reactive HTTP flows, and responsive portal UI.
-- `backend/TuitionCenter.API`: .NET 8 controllers, JWT auth, Swagger in Development.
-- `backend/TuitionCenter.Application`: DTOs, services (BAL), and repository abstractions.
-- `backend/TuitionCenter.Domain`: entities.
-- `backend/TuitionCenter.Infrastructure`: EF Core MySQL context, migrations, EF repository (DAL), and email notifier.
+- `backend`: three layers, each its own project. A request flows XxxController → XxxBAL → XxxDAL → stored procedure → MySQL. See [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md) for the folder guide, conventions and how to add a feature.
+  - `TuitionCenter.API` (Controller layer): thin controllers, middleware (errors, audit log), JWT auth, rate limits, file uploads, Swagger in Development.
+  - `TuitionCenter.BAL` (Business layer): one `XxxBAL` class per feature holding all validation and business rules, the `XxxRequest` models, and the response envelope.
+  - `TuitionCenter.DAL` (Data access layer): `XxxDAL` classes that call `USP_Tuition_*` stored procedures through ADO.NET (MySqlConnector), the procedure scripts, `XxxResponse` models, and EF Core used only for migrations and demo seed data.
 
 ## Available workflows
 
@@ -35,7 +35,7 @@ Requirements: .NET 8 SDK, Node.js 20.11+, npm, and MySQL 8.
    dotnet run --project TuitionCenter.API --urls http://localhost:5080
    ```
 
-   Development startup applies EF migrations and creates sample data when needed. Swagger is at `http://localhost:5080/swagger`.
+   Startup applies EF migrations, installs the stored procedures, and (in Development) creates sample data when needed. Swagger is at `http://localhost:5080/swagger`.
 3. Start Angular in another terminal:
 
    ```powershell
